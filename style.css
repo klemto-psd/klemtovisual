@@ -220,3 +220,5 @@
 .contact-success{display:none;margin-top:14px;padding:14px 16px;border:1px solid #294b31;background:#102016;color:#9ee4ad;border-radius:10px;text-align:center;font-size:12px;font-weight:700}
 .contact-success.show{display:block}
 @media(max-width:700px){.contact{padding:90px 18px 100px}.contact-form{padding:18px;margin-top:30px}.contact-row{grid-template-columns:1fr}.contact-form textarea{min-height:135px}}
+
+.contact-error{display:none;margin-top:14px;padding:14px 16px;border:1px solid #5b292d;background:#251012;color:#ff9ea4;border-radius:10px;text-align:center;font-size:12px;font-weight:700}.contact-error.show{display:block}.contact-submit:disabled{opacity:.65;cursor:wait;transform:none}
