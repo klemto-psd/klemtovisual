@@ -118,10 +118,51 @@ if (trustTrack) {
   trustTrack.innerHTML = [...trustPeople, ...trustPeople].map(renderTrustPerson).join('');
 }
 
+// Formulaire de contact — Web3Forms uniquement, en AJAX
+const contactForm = document.getElementById('contactForm');
+if (contactForm) {
+  const submitBtn = contactForm.querySelector('.contact-submit');
+  const successBox = document.getElementById('contactSuccess');
+  const errorBox = document.getElementById('contactError');
+  const defaultButtonHTML = submitBtn ? submitBtn.innerHTML : '';
 
-// Confirmation après envoi du formulaire de contact
-if (new URLSearchParams(window.location.search).get('sent') === '1') {
-  document.getElementById('contactSuccess')?.classList.add('show');
-  history.replaceState({}, '', window.location.pathname + '#contact');
+  contactForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!submitBtn || submitBtn.disabled) return;
+
+    successBox?.classList.remove('show');
+    errorBox?.classList.remove('show');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = 'ENVOI…';
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    try {
+      const formData = new FormData(contactForm);
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+        signal: controller.signal
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || 'Envoi impossible');
+
+      contactForm.reset();
+      successBox?.classList.add('show');
+      submitBtn.innerHTML = 'DEMANDE ENVOYÉE ✓';
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = defaultButtonHTML;
+      }, 1800);
+      return;
+    } catch (error) {
+      errorBox?.classList.add('show');
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = defaultButtonHTML;
+  });
 }
-\n\n// V10.1 — formulaire Web3Forms en AJAX : le visiteur reste sur le site\nconst contactForm = document.getElementById('contactForm');\nif (contactForm) {\n  const submitBtn = contactForm.querySelector('.contact-submit');\n  const successBox = document.getElementById('contactSuccess');\n  const errorBox = document.getElementById('contactError');\n\n  contactForm.addEventListener('submit', async (event) => {\n    event.preventDefault();\n    successBox?.classList.remove('show');\n    errorBox?.classList.remove('show');\n\n    const accessKey = contactForm.querySelector('[name="access_key"]')?.value || '';\n    if (!accessKey || accessKey === 'COLLE_TA_CLE_WEB3FORMS_ICI') {\n      if (errorBox) { errorBox.textContent = 'Formulaire pas encore activé : ajoute la clé Web3Forms dans index.html.'; errorBox.classList.add('show'); }\n      return;\n    }\n\n    const oldText = submitBtn.innerHTML;\n    submitBtn.disabled = true;\n    submitBtn.innerHTML = 'ENVOI EN COURS…';\n\n    try {\n      const formData = new FormData(contactForm);\n      const payload = Object.fromEntries(formData.entries());\n      const response = await fetch('https://api.web3forms.com/submit', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },\n        body: JSON.stringify(payload)\n      });\n      const data = await response.json();\n      if (!response.ok || !data.success) throw new Error(data.message || 'Envoi impossible');\n      contactForm.reset();\n      successBox?.classList.add('show');\n    } catch (error) {\n      errorBox?.classList.add('show');\n    } finally {\n      submitBtn.disabled = false;\n      submitBtn.innerHTML = oldText;\n    }\n  });\n}\n
